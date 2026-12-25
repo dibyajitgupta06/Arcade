@@ -1,0 +1,40 @@
+name: Remote join check
+on:
+  push:
+    branches: ['feat/catch-my-love-prototype']
+    paths: ['qa/remote-join.cjs', '.github/workflows/remote-join-check.yml']
+permissions:
+  contents: read
+jobs:
+  hosted-player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Start hosted player
+        run: |
+          node qa/remote-join.cjs host > /tmp/arcade-host.log 2>&1 &
+          for i in $(seq 1 70); do
+            if test -s remote-room.txt; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/arcade-host.log
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: temporary-room
+          path: remote-room.txt
+          retention-days: 1
+      - name: Wait for guest
+        run: |
+          for i in $(seq 1 230); do
+            if test -s remote-host-result.json; then cat remote-host-result.json; exit 0; fi
+            sleep 1
+          done
+          cat /tmp/arcade-host.log
+          exit 1
