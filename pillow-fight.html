@@ -24,7 +24,7 @@
 <script>
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id),W=960,H=540;
-const MAX_HEALTH=200, ROUND_SECONDS=120;
+const MAX_HEALTH=400, ROUND_SECONDS=120;
 const art=[new Image(),new Image()],angryArt=[new Image(),new Image()],walkArt=[Array.from({length:3},()=>new Image()),Array.from({length:3},()=>new Image())];art[0].src='assets/dibya-pillow-fighter.webp';art[1].src='assets/hridika-pillow-fighter.webp';angryArt[0].src='assets/dibya-pillow-angry.webp';angryArt[1].src='assets/hridika-pillow-angry.webp';for(let i=0;i<2;i++)for(let f=0;f<3;f++)walkArt[i][f].src='assets/'+(i?'hridika':'dibya')+'-pillow-walk-'+(f+1)+'.webp';let mode='lobby',peer=null,conn=null,players=[],keys=[{},{}],remoteKeys={},pulse=[false,false],particles=[],effects=[],timer=ROUND_SECONDS,rounds=[0,0],state='lobby',last=0,snapAt=0,shake=0,audio=null,winner=-1,roundWinner=-1;
 function freshRound(){timer=ROUND_SECONDS;particles=[];effects=[];shake=0;roundWinner=-1;players=[{x:250,y:432,vy:0,on:true,dir:1,hp:MAX_HEALTH,attack:0,cool:0,stun:0,guard:0,frame:0,step:0,walking:false},{x:710,y:432,vy:0,on:true,dir:-1,hp:MAX_HEALTH,attack:0,cool:0,stun:0,guard:0,frame:0,step:0,walking:false}];hud()}
 function hud(){players.forEach((p,i)=>{let bar=$('health'+i);if(bar)bar.style.width=Math.max(0,Math.min(100,p.hp/MAX_HEALTH*100))+'%'})}
