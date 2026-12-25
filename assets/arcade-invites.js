@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  const configuredButtons = new WeakSet();
+
   function validRoom(id) {
     return typeof id === 'string' && id.length <= 128 && /^[a-zA-Z0-9]+(?:[ _-][a-zA-Z0-9]+)*$/.test(id);
   }
@@ -16,6 +18,8 @@
 
   window.ArcadeInvites = {
     setupShare(button, getRoom, report) {
+      if (configuredButtons.has(button)) return;
+      configuredButtons.add(button);
       button.textContent = 'SHARE INVITE';
       const field = document.createElement('input');
       field.className = 'invite-link';
